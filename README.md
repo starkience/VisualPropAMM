@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 0dAMM Visualizer
 
-## Getting Started
+A local Next.js landing page that visualizes 0dAMM — Starknet's first propAMM — refreshing its on-chain orderbook every block. Built to make one idea tangible: per-block on-chain quote rewriting only pencils where state writes are cheap.
 
-First, run the development server:
+## What it shows
+
+- **Hero** — live best bid / best ask + depth, polled from mainnet every ~1.5s.
+- **BlockStream** — the last twelve Starknet blocks, with badges for `update_oracle` calls from 0D's taker and AVNU swaps that settled against 0dAMM in each block. Strip advances roughly once per block (~2.67s).
+- **Mechanism panel** — refreshes-today counter, per-update and per-day cost in STRK + USD, most recent `update_oracle` tx with fee and storage writes.
+- **Cost comparison** — daily $ to run this workload on Starknet vs Arbitrum vs Ethereum L1, with live gas prices and per-card formula tooltips.
+- **Swap feed** — recent AVNU-routed swaps decoded from `Swap` events.
+
+## Contract
+
+Pool `0x1` on Starknet mainnet:
+`0x020d2431ba27021073cae53dab6d818b9e15f79e13639fd4f040f5b41a617fb6`
+
+## Setup
 
 ```bash
+npm install
+cp .env.local.example .env.local
+# fill in ETHERSCAN_API_KEY (free tier is sufficient)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the Next.js dev server. |
+| `npm run build` | Production build. |
+| `npm run start` | Serve the production build. |
+| `npm run typecheck` | Run TypeScript without emit. |
 
-## Learn More
+## Data sources
 
-To learn more about Next.js, take a look at the following resources:
+- **Starknet RPC** — Alchemy demo (`starknet-mainnet.g.alchemy.com`) primary, Lava (`rpc.starknet.lava.build`) fallback. No key required for low-volume use.
+- **Ethereum gas** — Etherscan gas oracle. Free-tier API key recommended (works without, but always falls back to a stale default).
+- **Arbitrum gas** — public Arbitrum RPC (`arb1.arbitrum.io/rpc`).
+- **ETH and STRK USD price** — CoinGecko free endpoint. STRK price falls back to `$0.05` if the API fails.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Baseline metrics (block time 2.67s, ~32k updates/day, 0.046 STRK per update, 1,489 STRK/day, 18,805 Cairo steps, 768 L1 data gas, 9 storage slots) were measured over a 24-hour mainnet window on 2026-05-13. Everything else on the page is fetched live.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Not affiliated with 0D Capital or Starknet Foundation. Built as a non-commercial visualizer of a public on-chain primitive.
